@@ -295,6 +295,8 @@ Free asset coverage at realistic quality:
 
 ### 8.7 Asset pipeline and catalog (OW-P13 to OW-P15, OW-P20)
 
+The working manual for asset sessions (Codex, Antigravity, ChatGPT image, local pipelines) is `1201_artwork_master.md`: tools, style bible, asset records, pipeline scripts, prompt templates, checks, licenses and the batch queue.
+
 **The rule: asset count grows with the vocabulary, not the story.** OW-P1 limits the Director to declared primitives, so endless stories never need endless art: a finite set of base assets per vocabulary entry, multiplied by parameters (material and palette swaps, tint, scale, decals, composition such as blade + guard + hilt, modular walls, roofs and doors), plus a fallback for every descriptor.
 
 Source order, cheapest and most reliable first:
