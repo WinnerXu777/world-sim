@@ -1,0 +1,1 @@
+{style} A 4x4 grid of 48x48 decoration overlays showing {object}, {era} {region}, each on a fully transparent or plain flat {background} background, small enough to sit on top of a ground tile, no ground drawn.

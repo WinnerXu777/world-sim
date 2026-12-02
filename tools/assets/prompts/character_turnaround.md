@@ -1,0 +1,1 @@
+{style} Full-body turnaround of one {object}, {era} {region}, {build}, wearing {clothing}, holding {held}. Four views on one sheet: front, left side, back, three-quarter. Neutral A-pose, arms slightly away from the body, plain flat background, even lighting, same scale in every view.

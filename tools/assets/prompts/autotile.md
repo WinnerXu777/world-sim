@@ -1,0 +1,1 @@
+{style} A 47-tile blob autotile set for the transition from {surface_a} to {surface_b}, laid out as an 8 by 6 grid in the standard blob order, 48x48 per tile, edges periodic along shared borders, even lighting.

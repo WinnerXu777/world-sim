@@ -1,0 +1,1 @@
+Game art for a top-down 2D world, matching the attached reference images exactly in viewing angle, line weight, shading and palette. Clean edges, no text, no watermark, no signature, transparent or flat single-colour background.

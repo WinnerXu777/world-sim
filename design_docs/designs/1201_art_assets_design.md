@@ -201,17 +201,36 @@ Every stage is a script with an input folder and an output folder, safe to re-ru
  S8 register     catalog rebuilt; coverage report and queue updated; the game's manifests updated where the game loads it
 ```
 
-Scripts to build in batch **B0** (they do not exist yet; propose names under `tools/assets/`):
+The B0 scripts are built in `tools/assets/` (tests: `tests/test_asset_pipeline.py`). One entry point: `python -m tools.assets <stage> ...`; `--myassets PATH` (or `EDEN_MYASSETS`) points at the assets root, `--session NAME` (or `EDEN_ASSET_SESSION`) names the session in provenance.
 
-| Script | Stage | Does |
-| --- | --- | --- |
-| `queue.py` | — | builds `asset_queue.json` from `systems/worldgen/assets.py` `GAPS`, the vocabulary and owner requests; prints the next batch |
-| `brief.py` | S1 | fills templates from `_prompts/`, writes one request file per item, creates the `asset.json` stubs |
-| `generate.py` | S2 | sends requests to a backend (ComfyUI API locally; for ChatGPT and Antigravity it writes ready-to-paste prompt files and imports results dropped into `ref/`) |
-| `cleanup2d.py` | S4 | background removal, palette quantisation to the style palette, grid snap, resize, pivot, seam check, sheet packing |
-| `blender_batch.py` | S5b | runs headless Blender on a folder of raw meshes with a fixed recipe per class |
-| `check.py` | S6 | runs every automatic check and writes `checks.json` |
-| `catalog.py` | S8 | rebuilds `catalog.json`, the coverage report and the queue |
+| Module | Stage | Does | Status |
+| --- | --- | --- | --- |
+| `bootstrap.py` | — | `existing`: records for the 21 assets the worldgen palette uses (files stay in place, licenses from `ASSET_LICENSE_AUDIT.md`, the Hypnobius files marked `no_ai_reference`); `unrecorded`: image files no record points to | built |
+| `asset_queue.py` | — | `build` / `next` / `claim` / `status`: the queue from the worldgen `GAPS` (each gap expanded into concrete items with size, pivot and template; 63 items) plus `_queue/requests.json` | built |
+| `brief.py` | S1 | fills the templates (`tools/assets/prompts/`, copied to `_prompts/` on first use), creates record stubs, writes `ref/request.md`; style references from `_style/<era>/` and `_style/any/`, minus files whose license forbids AI use | built |
+| `generate.py` | S2 | `outbox`: paste-ready prompt packs for ChatGPT / Antigravity; `import`: moves `_inbox/<slug>__*.png` into `ref/` with provenance; `comfyui`: batch generation through the ComfyUI HTTP API with a saved workflow (`{{PROMPT}}`, `{{SEED}}`, `{{WIDTH}}`, `{{HEIGHT}}`, `{{NEGATIVE}}`) | built (ComfyUI path tested against a fake server only) |
+| `review.py` | S3, S7 | `select` a candidate; `approve` (needs status review and passed checks); `reject` with a reason, which is appended to `_prompts/<template>.notes.md` | built |
+| `cleanup2d.py` + `imageops.py` | S4 | sprites: background flood fill from the border, trim, fit, base on the foot pivot, crisp alpha; tiles: centre square, seamless cross-fade, resize; overlays keep transparency; tilesets: grid split and sheet; palette quantisation (`_style/palettes/<style_version>.json`, or `--palette-from IMAGE`) | built |
+| `check.py` | S6 | record, location, provenance, license (warn when unverified), size, pivot, transparent border, stray pixels, seamless, opaque tiles, palette; 3D: glTF triangle budget, real-world scale, LODs; OCR and manifold/UV checks are reported as skipped | built |
+| `catalog.py` | S8 | `catalog.json`, coverage levels (1 exact, 2 family stand-in, 3 generic icon), `_reports/coverage.md`, the list of unverified licenses | built |
+| `blender_batch.py` | S5b | headless Blender recipe per class for raw meshes | **not built**: needs Blender and a GPU machine (batch B6) |
+
+Status flow: `requested` (brief) → `reference` (candidate imported) → `draft` (selected and cleaned) → `review` (checks passed) → `approved` or `rejected`.
+
+Quick start for a session:
+
+```
+python -m tools.assets bootstrap existing
+python -m tools.assets queue build
+python -m tools.assets queue next
+python -m tools.assets generate outbox --batch B1 --gap G-TREES      # paste prompts into ChatGPT / Antigravity
+python -m tools.assets generate import --tool antigravity-nano-banana-pro
+python -m tools.assets review select --id any/nature/tree-birch/a --candidate 2
+python -m tools.assets cleanup2d --batch B1 --gap G-TREES
+python -m tools.assets check --batch B1 --gap G-TREES
+python -m tools.assets review approve --id any/nature/tree-birch/a --by owner
+python -m tools.assets catalog build
+```
 
 **Rule:** when a stage needs a manual fix more than twice for the same reason, change the script or template, not the asset.
 

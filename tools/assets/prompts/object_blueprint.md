@@ -1,0 +1,1 @@
+{style} One {object}, {era} {region}, made of {materials}. Orthographic views on one sheet: front, side, back, top, plus one three-quarter perspective. Nothing else in the frame, real-world proportions ({size_m}).

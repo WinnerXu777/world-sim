@@ -1,0 +1,1 @@
+Concept painting of a {object} in the {era} period, {region}, {time_of_day}, {weather}. Show architecture, street surfaces, clothing of ordinary people by role, tools and vehicles of the period. Realistic lighting and materials.

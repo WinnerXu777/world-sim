@@ -1,0 +1,1 @@
+{style} One {object}, {era} {region}, made of {materials}, {condition}. Centred, the whole object in frame, its base resting on the bottom quarter of the image, nothing else in the image, plain flat {background} background. Final size {w}x{h} px with the foot at [{px},{py}].
