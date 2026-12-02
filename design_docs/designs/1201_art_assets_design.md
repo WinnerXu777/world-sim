@@ -111,9 +111,15 @@ myassets/catalog/
     ref/                      generated references and turnarounds (inputs)
     src/                      working files (layered images, .blend, raw meshes)
     out/2d/                   final sprites, tiles, sheets
-    out/3d/                   final .glb and LODs
     checks.json               output of the automatic checks
+
+myassets/3D/                  every 3D file, kept apart from the 2D set (owner's rule, 4.4)
+  <era>/<function>/<family>/<variant>/
+    src/                      raw image-to-3D meshes, .blend working files
+    out/                      final .glb and LODs
 ```
+
+The record for a 3D asset stays in `myassets/catalog/<id>/asset.json`; its outputs point into `myassets/3D/<id>/` (output `base: "3d"`). So one catalog covers both tracks while the bulky 3D files live in their own folder.
 
 Existing assets (`myassets/terrain/`, `a1/`, `a4/`, `generated/`, `characters/`) stay where they are; batch B0 writes `asset.json` records for them that point at their current paths, so the catalog covers everything without moving files the game already loads.
 
@@ -151,6 +157,22 @@ Existing assets (`myassets/terrain/`, `a1/`, `a4/`, `generated/`, `characters/`)
 
 A later tool builds `myassets/catalog/catalog.json` from all records, plus the coverage report and the queue (open design OW-P14). Whether the catalog JSON moves into git is open question 11 of the 1201 design (OW-P20).
 
+### 4.4 Storage on Google Drive (owner's rule)
+
+The assets live in the owner's Google Drive, reached through the Google Drive connector. Git never holds them.
+
+| Local folder | What it holds | Copy on Drive (My Drive root) |
+| --- | --- | --- |
+| `myassets/` (everything except `myassets/3D/`) | the 2D generated assets and the game's current art, plus `catalog/` (records, references, 2D outputs) | `myassets.zip` |
+| `myassets/3D/` | all 3D files: raw meshes, `.blend` files, `.glb` outputs, LODs | **`myassets_3D.zip`**, a separate archive (created by the first session that has 3D files) |
+
+Rules:
+- Keep 3D files only under `myassets/3D/`, never mixed into the 2D folders, so the 2D archive stays small and the large 3D archive is uploaded on its own.
+- When zipping `myassets.zip`, exclude `myassets/3D/`.
+- The end-of-day sync in `rule.md` uploads both archives (the 3D one only on days it changed) and records both Drive file ids in the handover.
+- Drive holds two `myassets.zip` copies at the time of writing: `1lpB29bUfn9r6EHJ9j3pruiF8u_mv-Ffv` (2026-11-18, the id named in `rule.md`) and `1w9Cg3M9SQvvGDkRnDaxrjgqrUrgB0Fir` (2026-11-27, newer, about 321 MB). Restore from the newer one unless the owner says otherwise; trash old copies only with the owner's yes.
+- A session starting on a machine without `myassets/` downloads and unzips `myassets.zip` (and `myassets_3D.zip` if the batch needs 3D) from Drive first.
+
 ## 5. The pipeline: recipes, not one-offs
 
 Every stage is a script with an input folder and an output folder, safe to re-run, and it advances `status` in `asset.json`. A session runs **a batch of one asset class at a time** (all trees, then all ore nodes), so the same template, references and settings are reused across the batch.
@@ -170,7 +192,7 @@ Every stage is a script with an input folder and an output folder, safe to re-ru
                  reduction to the style        │   S5b Blender headless: clean, remesh/decimate to budget,     │
                  palette, pixel-grid snap,     │       UVs, bake normals from the raw mesh, materials, LODs,   │
                  resize, pivot, tile seams,    │       export .glb                                             │
-                 sheet packing      → out/2d/  │   S5c rig (characters only; UniRig / Mixamo)    → out/3d/     │
+                 sheet packing      → out/2d/  │   S5c rig (characters only; UniRig / Mixamo) → myassets/3D/  │
     ▼                                          │            ▼                                               │
  S6 checks       automatic checks (section 9)                                        → checks.json   status: review
     ▼
@@ -300,7 +322,7 @@ Changed:   templates / scripts / style (what and why)
 Failed:    <what failed and why; what was skipped>
 Licenses:  <any unverified terms>
 Next:      <the next batch or the rest of this one>
-Drive:     <myassets.zip uploaded? new file id> (rule.md)
+Drive:     <myassets.zip / myassets_3D.zip uploaded? new file ids> (rule.md, section 4.4)
 ```
 
 **End of day:** the closing session does the Drive sync in `rule.md` and records the new file id.
