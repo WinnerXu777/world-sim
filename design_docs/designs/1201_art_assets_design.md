@@ -1,4 +1,4 @@
-# 1201 artwork master: how every asset session works
+# 1201 art assets design: how every asset session works
 
 Status: **plan (governing for asset sessions once the owner approves it)**. Written 2026-12-02.
 Audience: any agent session that makes art for Eden (Codex, Antigravity, ChatGPT image sessions, local pipelines) and the owner who reviews it.
